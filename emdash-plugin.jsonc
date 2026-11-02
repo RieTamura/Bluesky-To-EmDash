@@ -5,7 +5,7 @@
 	"publisher": "did:plc:myrtyr2rsjiivzlp5m6qevv5",
 
 	"license": "MIT",
-	"author": { "name": "Rie Tamura", "url": "https://bsky.app/profile/connectobasan.com" },
+	"author": { "name": "Rie Tamura", "url": "https://bsky.app/profile/rietamura.com" },
 	"security": { "url": "https://github.com/RieTamura/Bluesky-To-EmDash/issues" },
 	"name": "Bluesky To EmDash",
 	"description": "Shows your own Bluesky posts on your EmDash site by syncing them into a collection.",
