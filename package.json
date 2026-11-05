@@ -1,6 +1,6 @@
 {
 	"name": "bluesky-feed",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Shows your own Bluesky posts on your EmDash site by syncing them into a collection.",
 	"private": true,
 	"type": "module",

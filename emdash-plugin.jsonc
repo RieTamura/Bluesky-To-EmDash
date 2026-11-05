@@ -11,6 +11,12 @@
 	"description": "Shows your own Bluesky posts on your EmDash site by syncing them into a collection.",
 	"keywords": ["bluesky", "atproto", "social", "feed", "timeline"],
 	"repo": "https://github.com/RieTamura/Bluesky-To-EmDash",
+	"release": {
+		"artifacts": {
+			"icon": { "file": "./images/icon.png" },
+			"banner": { "file": "./images/banner.png" }
+		}
+	},
 
 	// Trust contract — what runtime APIs the plugin asks for.
 	// Changing these between releases requires a version bump because
