@@ -2,7 +2,7 @@
 
 An EmDash plugin that copies your own Bluesky posts into a collection on your site, so your theme can show them next to your posts.
 
-Every five minutes it reads your public author feed from `public.api.bsky.app` (no login, no app password), skips replies and reposts, and saves each new post as an entry, then publishes it. Publishing purges the collection's cache tag, so cached pages pick the post up on the next request. It saves one new post per run, so it stays within the sandbox's limit of 10 subrequests, and picks up the rest on later runs. A post you delete in the admin is not saved again.
+Every five minutes it reads your public author feed from `public.api.bsky.app` (no login, no app password), skips replies and reposts, and saves each new post as an entry, then publishes it. Publishing purges the collection's cache tag, so cached pages pick the post up on the next request. It saves up to five new posts per run, so it stays within the sandbox's limit of 30 subrequests, and picks up the rest on later runs. It needs EmDash 1.5 or later. A post you delete in the admin is not saved again.
 
 The plugin only stores the posts. How they look on the site is up to your theme: query the collection like any other.
 

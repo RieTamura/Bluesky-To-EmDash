@@ -106,21 +106,29 @@ describe("sync", () => {
 		expect(await h.inspect.content.list("bluesky")).toHaveLength(1);
 	});
 
-	it("saves one post per run, newest first, and the rest on later runs", async () => {
+	it("saves five posts per run, newest first, and the rest on later runs", async () => {
 		const h = await setup();
-		const feed = ["p1", "p2", "p3"].map((rkey, i) => feedPost(rkey, `2026-10-2${i + 1}T10:00:00.000Z`));
+		const feed = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"].map((rkey, i) =>
+			feedPost(rkey, `2026-10-2${i + 1}T10:00:00.000Z`),
+		);
 		const results = [];
-		for (let i = 0; i < 4; i++) {
+		for (let i = 0; i < 3; i++) {
 			await h.http.respond(FEED_URL, feedResponse(feed));
 			results.push(await h.transport.invokeRoute("sync", {}, { method: "POST" }));
 			if (i === 0) {
-				expect((await h.inspect.storage.list("posts")).map((entry) => entry.id)).toEqual(["p3"]);
+				expect((await h.inspect.storage.list("posts")).map((entry) => entry.id).sort()).toEqual([
+					"p3",
+					"p4",
+					"p5",
+					"p6",
+					"p7",
+				]);
 			}
 		}
-		expect(results.map((r) => (r as { remaining: number }).remaining)).toEqual([2, 1, 0, 0]);
-		expect(results.map((r) => (r as { created: number }).created)).toEqual([1, 1, 1, 0]);
+		expect(results.map((r) => (r as { remaining: number }).remaining)).toEqual([2, 0, 0]);
+		expect(results.map((r) => (r as { created: number }).created)).toEqual([5, 2, 0]);
 		const items = await h.inspect.content.list("bluesky");
-		expect(items).toHaveLength(3);
+		expect(items).toHaveLength(7);
 		expect(items.every((item) => item.status === "published")).toBe(true);
 	});
 
@@ -141,7 +149,7 @@ describe("sync", () => {
 		expect(await h.inspect.storage.get("posts", "aaa")).toMatchObject({ contentId: draft.id });
 	});
 
-	it("moves extra copies of a post to the trash one per run, keeping one", async () => {
+	it("moves extra copies of a post to the trash, keeping one", async () => {
 		const h = await setup();
 		const uri = `at://${DID}/app.bsky.feed.post/aaa`;
 		const first = await h.fixtures.content("bluesky", { slug: "a-1", data: { title: "a", post_uri: uri } });
@@ -149,15 +157,14 @@ describe("sync", () => {
 		await h.fixtures.content("bluesky", { slug: "a-3", data: { title: "a", post_uri: uri } });
 
 		const results = [];
-		for (let i = 0; i < 3; i++) {
+		for (let i = 0; i < 2; i++) {
 			await h.http.respond(FEED_URL, feedResponse([feedPost("aaa", "2026-10-27T10:00:00.000Z")]));
 			results.push(await h.transport.invokeRoute("sync", {}, { method: "POST" }));
 		}
 
 		expect(results).toMatchObject([
-			{ duplicatesRemoved: 1, published: 0, created: 0 },
-			{ duplicatesRemoved: 1, published: 0, created: 0 },
-			{ duplicatesRemoved: 0, published: 1, created: 0 },
+			{ duplicatesRemoved: 2, published: 1, created: 0 },
+			{ duplicatesRemoved: 0, published: 0, created: 0 },
 		]);
 		const items = await h.inspect.content.list("bluesky");
 		const live = items.filter((item) => item.status !== "trash" && !("deletedAt" in item && item.deletedAt));

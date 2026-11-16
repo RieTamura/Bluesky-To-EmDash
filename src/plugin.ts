@@ -12,12 +12,13 @@ const EXISTING_LIMIT = 100;
 /**
  * How many posts to save, publish or clean up on each run. On a deployed
  * site one save and publish can take several seconds, and the Cloudflare
- * sandbox allows 10 subrequests per invocation, where every `ctx` call
- * counts as one. A run that saves a post makes 9: settings, schema, feed,
- * entries, storage, create, remember, revision, publish. The rest wait for
- * the next run.
+ * sandbox allows 30 subrequests per invocation (EmDash 1.5 and later),
+ * where every `ctx` call counts as one. A run makes 5 before it saves
+ * anything (settings, schema, feed, entries, storage), then 4 per post
+ * (create, remember, revision, publish), so 5 posts take 25 and leave room
+ * for an error log per post. The rest wait for the next run.
  */
-const MAX_PER_RUN = 1;
+const MAX_PER_RUN = 5;
 /**
  * Time limit for one scheduled run. The host's default is 5 seconds, which
  * a deployed run can exceed when the database is far away.
