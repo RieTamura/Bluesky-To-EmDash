@@ -2,7 +2,7 @@
 
 An EmDash plugin that copies your own Bluesky posts into a collection on your site, so your theme can show them next to your posts.
 
-Every five minutes it reads your public author feed from `public.api.bsky.app` (no login, no app password), skips replies and reposts, and saves each new post as an entry, then publishes it. Publishing purges the collection's cache tag, so cached pages pick the post up on the next request. It saves up to five new posts per run, so it stays within the sandbox's limit of 30 subrequests, and picks up the rest on later runs. It needs EmDash 1.5 or later. A post you delete in the admin is not saved again.
+Every five minutes it reads your public author feed from `public.api.bsky.app` (no login, no app password), skips replies and reposts, and saves each new post as an entry, then publishes it. Publishing purges the collection's cache tag, so cached pages pick the post up on the next request (on Cloudflare, see [Cached pages on Cloudflare](#cached-pages-on-cloudflare)). It saves up to five new posts per run, so it stays within the sandbox's limit of 30 subrequests, and picks up the rest on later runs. It needs EmDash 1.5 or later. A post you delete in the admin is not saved again.
 
 The plugin only stores the posts. How they look on the site is up to your theme: query the collection like any other.
 
@@ -62,6 +62,32 @@ emdash({
 3. Enter your Bluesky handle (such as `name.bsky.social`). Change the collection only if you used another slug.
 
 If the collection or a field is missing, the plugin logs a warning and writes nothing.
+
+## Cached pages on Cloudflare
+
+On Cloudflare, a publish from cron purges cached pages only when the site runs EmDash 1.7 or later and the default export of its Worker entry (usually `src/worker.ts`) is `EmDashWorker`, or a class that extends it:
+
+```ts
+export { EmDashWorker as default, PluginBridge } from "@emdash-cms/cloudflare/worker";
+```
+
+To change requests or responses, extend it and call `super.fetch()`:
+
+```ts
+import { EmDashWorker, PluginBridge } from "@emdash-cms/cloudflare/worker";
+
+export { PluginBridge };
+
+export default class extends EmDashWorker {
+	async fetch(request: Request): Promise<Response> {
+		const response = await super.fetch(request);
+		// Change the response here.
+		return response;
+	}
+}
+```
+
+With the older default export, an object such as `{ ...handler, scheduled: createScheduledHandler() }`, the plugin still saves and publishes, but cached pages keep the old content until their cache time runs out.
 
 ## Capabilities
 

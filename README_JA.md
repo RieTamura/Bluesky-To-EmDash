@@ -2,7 +2,7 @@
 
 自分の Bluesky の投稿を、EmDash のサイトのコレクションにコピーするプラグインです。テーマから読み出して、記事と並べて表示できます。
 
-5 分ごとに `public.api.bsky.app` から自分の公開フィードを読み（ログインもアプリパスワードも要りません）、返信とリポストを除いて、新しい投稿をエントリーとして保存し、公開します。公開するとコレクションのキャッシュが消えるので、次に開いたときに新しい投稿が出ます。サンドボックスの制限（1 回の実行で通信 30 回まで）に収まるよう、1 回に保存するのは 5 件までで、残りは次の回に回します。EmDash 1.5 以降が必要です。管理画面で消した投稿は、もう一度保存されることはありません。
+5 分ごとに `public.api.bsky.app` から自分の公開フィードを読み（ログインもアプリパスワードも要りません）、返信とリポストを除いて、新しい投稿をエントリーとして保存し、公開します。公開するとコレクションのキャッシュが消えるので、次に開いたときに新しい投稿が出ます（Cloudflare では [Cloudflare でのキャッシュ](#cloudflare-でのキャッシュ) を見てください）。サンドボックスの制限（1 回の実行で通信 30 回まで）に収まるよう、1 回に保存するのは 5 件までで、残りは次の回に回します。EmDash 1.5 以降が必要です。管理画面で消した投稿は、もう一度保存されることはありません。
 
 プラグインは投稿を保存するだけです。サイトでの見せ方はテーマ次第で、ほかのコレクションと同じように読み出せます。
 
@@ -62,6 +62,32 @@ emdash({
 3. Bluesky のハンドル（例：`name.bsky.social`）を入れます。コレクションの名前は、別の名前で作ったときだけ変えます。
 
 コレクションや項目が足りないときは、警告をログに出して、何も書き込みません。
+
+## Cloudflare でのキャッシュ
+
+Cloudflare では、cron で公開したときにキャッシュが消えるのは、サイトが EmDash 1.7 以降で、Worker の入り口（ふつうは `src/worker.ts`）の default export が `EmDashWorker`、またはそれを継承したクラスのときだけです。
+
+```ts
+export { EmDashWorker as default, PluginBridge } from "@emdash-cms/cloudflare/worker";
+```
+
+リクエストやレスポンスに手を加えるときは、継承して `super.fetch()` を呼びます。
+
+```ts
+import { EmDashWorker, PluginBridge } from "@emdash-cms/cloudflare/worker";
+
+export { PluginBridge };
+
+export default class extends EmDashWorker {
+	async fetch(request: Request): Promise<Response> {
+		const response = await super.fetch(request);
+		// ここでレスポンスに手を加える
+		return response;
+	}
+}
+```
+
+古い書き方（`{ ...handler, scheduled: createScheduledHandler() }` のようなオブジェクトを default export にする形）のままでも、保存と公開はできます。ただし、キャッシュされたページは、キャッシュの期限が切れるまで古いままです。
 
 ## 使う権限
 
